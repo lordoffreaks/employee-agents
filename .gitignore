@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+examples/demo-instance/out/
+examples/demo-instance/drafts/
+.playwright-mcp/

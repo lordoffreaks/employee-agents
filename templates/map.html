@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Agent Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eeebe6);--panel:light-dark(#fff,#221f1c);--rule:light-dark(#cfcac2,#3a3531);--soft:light-dark(#5a554e,#b3ada4);--brick:light-dark(#c8371e,#ff6a4d);--tint:light-dark(#f4f1ec,#2b2723)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+h3{font-size:21px;line-height:1.2;margin:0}
+p{margin:0 0 10px;max-width:68ch}
+.lede{font-size:17px;color:var(--soft)}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:24px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.figs div{background:var(--panel);padding:14px 16px}
+.figs b{display:block;font-size:clamp(28px,4vw,40px);line-height:1;font-weight:700;white-space:nowrap}
+.figs span{font-size:14px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
+thead th{font-weight:500;font-size:14px;color:var(--soft);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.dot{text-align:center}
+.on{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td a{color:var(--ink);font-weight:500;text-decoration:none;border-bottom:1px solid var(--rule)}
+td a:hover{border-color:var(--brick)}
+.low{color:var(--brick);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:28px 0 16px}
+.bar label{font-size:14px;color:var(--soft)}
+select,input,button{font:inherit;font-size:16px;color:var(--ink)}
+select{min-height:44px;padding:0 12px;border:1px solid var(--rule);background:var(--panel);border-radius:6px}
+button{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:transparent;border-radius:6px;cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.card[hidden]{display:none}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.status{font-size:14px;border:1px solid var(--brick);color:var(--brick);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.job{font-size:17px;margin:0}
+dl{margin:0;display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px 14px;font-size:15px}
+dt{color:var(--soft)}
+dd{margin:0}
+.tasks{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.tasks li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule)}
+.tasks li span{flex:1}
+.tasks small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.hrs{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;color:var(--soft)}
+.hrs input{width:4.6em;min-height:40px;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--tint);text-align:right;font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.warn{color:var(--brick);font-size:14px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--tint);border:1px solid var(--rule);border-radius:4px;padding:1px 8px;font-size:14px}
+.tbc{color:var(--brick);font-weight:500}
+.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.list{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:22px}
+.list ul{margin:8px 0 0;padding:0;list-style:none}
+.list li{padding:10px 0;border-top:1px solid var(--rule)}
+.list li b{display:block}
+.list li span{color:var(--soft);font-size:15px}
+.dark{background:var(--ink);color:var(--bg)}
+.dark p{color:inherit;opacity:.85}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.cards,.lists{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<h1>My Agent Map</h1>
+<p class="lede" id="intro"></p>
+</div>
+<div>
+<div class="figs">
+<div><b id="fAgents">0</b><span>agents</span></div>
+<div><b id="fTasks">0</b><span>tasks covered</span></div>
+<div><b id="fHours">0</b><span>est. hours a week</span></div>
+</div>
+<p class="note">Hours are estimates, not measured numbers. Change any of them in the cards below and the totals update. Your edits stay in this browser only.</p>
+</div>
+</div>
+<div class="scroll">
+<table>
+<thead><tr id="mhead"></tr></thead>
+<tbody id="mbody"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>The agents</h2>
+<p class="lede">Each card holds the tasks it takes over, what it needs, how often it runs and what comes back to you before anything leaves your hands.</p>
+<div class="bar">
+<label for="tool">Show agents that use</label>
+<select id="tool"><option value="">Any tool</option></select>
+<button id="reset" type="button">Reset my hour estimates</button>
+</div>
+<div class="cards" id="cards"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap lists">
+<div class="list">
+<h2>Skip for now</h2>
+<p class="lede" id="skipLede"></p>
+<ul id="skip"></ul>
+</div>
+<div class="list">
+<h2>Left out</h2>
+<p class="lede">AI can't realistically do these, or you chose to keep them out.</p>
+<ul id="leftout"></ul>
+</div>
+</div>
+</section>
+
+<section class="band dark">
+<div class="wrap">
+<h2>Before you hire any of these</h2>
+<p id="before"></p>
+</div>
+</section>
+
+<script id="agents-data" type="application/json">__AGENTS_DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById("agents-data").textContent);
+const TOOLS=D.tools,AGENTS=D.agents,MIN=D.skip_under_hours??1;
+const label=id=>(TOOLS.find(t=>t.id===id)||{label:id}).label;
+const KEY="agentmap-hours-v1:"+D.owner;
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const hrs=(a,i)=>{const k=a.id+i;return k in saved?saved[k]:a.tasks[i].hours_est};
+const tot=a=>a.tasks.reduce((s,t,i)=>s+(+hrs(a,i)||0),0);
+const fmt=n=>(Math.round(n*10)/10).toString();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+document.getElementById("intro").textContent=D.intro||`${AGENTS.length} agents, each with one focus, built from your calendar, to-do list, recurring work and wish list. Agents are listed in the order your tasks appeared, not ranked.`;
+document.getElementById("skipLede").textContent=`Would save under ${MIN} hour${MIN===1?"":"s"} a week as a regular task.`;
+document.getElementById("before").textContent=`Check the hours against a real week: a number under ${MIN} on a whole agent means it belongs in skip for now. Confirm the lines marked "to confirm" in "Does anyone else do this?", since a colleague already doing the job may change what the agent should do. Model stays blank on a card until you pick one.`;
+const mhead=document.getElementById("mhead"),mbody=document.getElementById("mbody"),cards=document.getElementById("cards"),sel=document.getElementById("tool");
+mhead.innerHTML="<th>Agent</th>"+TOOLS.map(t=>`<th class="dot">${esc(t.label)}</th>`).join("")+`<th class="hide-s">Status</th><th class="num">Est. h/wk</th>`;
+sel.innerHTML+=TOOLS.map(t=>`<option value="${esc(t.id)}">${esc(t.label)}</option>`).join("");
+const renderMatrix=()=>{mbody.innerHTML=AGENTS.map(a=>{const h=tot(a);return `<tr><td><a href="#${esc(a.id)}">${esc(a.name)}</a></td>`+TOOLS.map(t=>`<td class="dot">${a.tools.includes(t.id)?'<span class="on" title="'+esc(t.label)+'"></span>':""}</td>`).join("")+`<td class="hide-s" style="white-space:nowrap">${esc(cap(a.status))}</td><td class="num ${h<MIN?"low":""}">${fmt(h)}</td></tr>`}).join("");
+document.getElementById("fHours").textContent=fmt(AGENTS.reduce((s,a)=>s+tot(a),0));
+document.getElementById("fTasks").textContent=AGENTS.reduce((s,a)=>s+a.tasks.length,0);};
+const others=o=>{if(!o)return"";const t=esc(o.text),tag='<span class="tbc">to confirm</span>';if(!o.to_confirm)return t;return t.includes("to confirm")?t.replace("to confirm",tag):t+" "+tag};
+const renderCards=()=>{cards.innerHTML=AGENTS.map(a=>`<article class="card" id="${esc(a.id)}" data-tools="${esc(a.tools.join("|"))}">
+<div class="head"><h3>${esc(a.name)}</h3><span class="status">Status: ${esc(a.status)}</span></div>
+<p class="job">${esc(a.job)}</p>
+<ul class="tasks">${a.tasks.map((t,i)=>`<li><span>${esc(t.name)}<small>${esc(t.detail)}</small></span><label class="hrs" for="h-${esc(a.id)}${i}"><input id="h-${esc(a.id)}${i}" type="number" min="0" max="40" step="0.5" value="${hrs(a,i)}" data-k="${esc(a.id)}${i}" aria-label="Estimated hours a week for ${esc(t.name)}">h/wk</label></li>`).join("")}</ul>
+<div class="total"><span>Estimated time saved</span><span class="t">${fmt(tot(a))} h a week</span></div>
+<div class="warn" ${tot(a)<MIN?"":"hidden"}>Under ${MIN} hour${MIN===1?"":"s"} a week: by your rule this moves to skip for now.</div>
+<dl>
+<dt>Tools it needs</dt><dd><div class="chips">${a.tools.map(t=>`<span>${esc(label(t))}</span>`).join("")}</div></dd>
+<dt>How often it runs</dt><dd>${esc(a.frequency)}</dd>
+<dt>Hands back for approval</dt><dd>${esc(a.hands_back)}</dd>
+<dt>Does anyone else do this?</dt><dd>${others(a.others)}</dd>
+<dt>Model</dt><dd>${a.model?esc(a.model):"&nbsp;"}</dd>
+<dt>Brief</dt><dd>${a.brief?esc(a.brief):"Not written yet"}</dd>
+<dt>Status</dt><dd>${esc(cap(a.status))}</dd>
+</dl></article>`).join("");filter();};
+const filter=()=>{const v=sel.value;for(const c of cards.children){c.hidden=!!v&&!c.dataset.tools.split("|").includes(v)}};
+cards.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);saved[k]=isNaN(v)?0:v;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(err){}
+const card=e.target.closest(".card"),a=AGENTS.find(x=>x.id===card.id),h=tot(a);card.querySelector(".t").textContent=fmt(h)+" h a week";card.querySelector(".warn").hidden=h>=MIN;renderMatrix();});
+sel.addEventListener("change",filter);
+document.getElementById("reset").addEventListener("click",()=>{saved={};try{localStorage.removeItem(KEY)}catch(e){}renderCards();renderMatrix();});
+const li=s=>`<li><b>${esc(s.name)}</b><span>${esc(s.reason)}</span></li>`;
+document.getElementById("skip").innerHTML=(D.skip||[]).map(li).join("")||"<li><span>Nothing here yet.</span></li>";
+document.getElementById("leftout").innerHTML=(D.left_out||[]).map(li).join("")||"<li><span>Nothing here yet.</span></li>";
+document.getElementById("fAgents").textContent=AGENTS.length;
+renderCards();renderMatrix();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Private terms that must never appear in the framework repo. One per line.
+# This file lives in the instance. Run from the framework:
+#   python3 scripts/check_leaks.py --terms $AGENTS_HOME/leak-terms.txt
+Acme Support

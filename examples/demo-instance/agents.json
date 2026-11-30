@@ -1,0 +1,68 @@
+{
+  "owner": "Sam",
+  "skip_under_hours": 1,
+  "tools": [
+    {"id": "gmail", "label": "Gmail"},
+    {"id": "gcal", "label": "Google Calendar"},
+    {"id": "notes", "label": "Notes vault", "location": "~/Notes", "never_read": ["Private/"]},
+    {"id": "tickets", "label": "Ticket tracker"}
+  ],
+  "agents": [
+    {
+      "id": "prep",
+      "name": "Meeting prep",
+      "job": "Creates a note with a short brief for each meeting the day before it happens.",
+      "tasks": [
+        {"name": "Meeting briefs", "detail": "Context, attendees, past notes", "hours_est": 1.5}
+      ],
+      "tools": ["gcal", "notes"],
+      "frequency": "Every evening for the next day's meetings",
+      "hands_back": "The notes, to read before each meeting. Nothing is sent.",
+      "others": {"text": "Nobody.", "to_confirm": false},
+      "reads": ["gcal:", "notes:Meetings/"],
+      "writes": ["notes:Meetings/"],
+      "model": null,
+      "status": "not hired"
+    },
+    {
+      "id": "weekly",
+      "name": "Weekly support summary",
+      "job": "Turns the week's tickets and meeting notes into the Friday summary for the leadership team.",
+      "tasks": [
+        {"name": "Friday summary", "detail": "Volume, top issues, risks", "hours_est": 1.5},
+        {"name": "Risk list", "detail": "Open risks with an owner each", "hours_est": 0.5}
+      ],
+      "tools": ["tickets", "notes", "gmail"],
+      "frequency": "Weekly, Friday morning",
+      "hands_back": "A draft summary with every number linked to its source.",
+      "others": {"text": "An analyst may pull the numbers,", "to_confirm": true},
+      "reads": ["tickets:", "notes:Meetings/"],
+      "writes": [],
+      "model": null,
+      "status": "not hired",
+      "brief": "briefs/weekly.md"
+    },
+    {
+      "id": "inbox",
+      "name": "Inbox triage",
+      "job": "Sorts the inbox into act, reply, read later and ignore, and drafts routine replies.",
+      "tasks": [
+        {"name": "Inbox clearing", "detail": "Sorting and routine replies", "hours_est": 2}
+      ],
+      "tools": ["gmail"],
+      "frequency": "Twice a day",
+      "hands_back": "A short list of what needs you and draft replies. It never sends.",
+      "others": {"text": "Nobody.", "to_confirm": false},
+      "reads": ["gmail:"],
+      "writes": [],
+      "model": null,
+      "status": "not hired"
+    }
+  ],
+  "skip": [
+    {"name": "Expense reports", "reason": "About 20 minutes a month."}
+  ],
+  "left_out": [
+    {"name": "Hiring decisions", "reason": "A judgement about people, not a repeatable task."}
+  ]
+}
