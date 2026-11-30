@@ -1,17 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Agent Map</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eeebe6);--panel:light-dark(#fff,#221f1c);--rule:light-dark(#cfcac2,#3a3531);--soft:light-dark(#5a554e,#b3ada4);--brick:light-dark(#c8371e,#ff6a4d);--tint:light-dark(#f4f1ec,#2b2723)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Layout: a staffing board. Roster table across the top, one personnel card per agent below. */
+:root{--bg:#e7e4df;--ink:#111;--panel:#fff;--rule:#cfcac2;--soft:#5a554e;--brick:#c8371e;--tint:#f4f1ec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171513;--ink:#eeebe6;--panel:#221f1c;--rule:#3a3531;--soft:#b3ada4;--brick:#ff6a4d;--tint:#2b2723;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171513;--ink:#eeebe6;--panel:#221f1c;--rule:#3a3531;--soft:#b3ada4;--brick:#ff6a4d;--tint:#2b2723;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font-size:clamp(34px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
 h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
@@ -73,8 +73,6 @@ dd{margin:0}
 @media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.cards,.lists{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}.hide-s{display:none}}
 </style>
-</head>
-<body>
 <section class="band">
 <div class="wrap">
 <div class="top">
@@ -185,5 +183,3 @@ document.getElementById("fAgents").textContent=AGENTS.length;
 renderCards();renderMatrix();
 }
 </script>
-</body>
-</html>
